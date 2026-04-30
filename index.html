@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cryptography Portal | GMIU</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --a1: #7c3aed;
+      --a2: #0891b2;
+      --a3: #d97706;
+      --border: rgba(0,0,0,0.08);
+      --surface: rgba(255,255,255,0.85);
+      --card: rgba(255,255,255,0.95);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Space Grotesk',sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Background decoration ── */
+    .blob { position:fixed; border-radius:50%; filter:blur(70px); z-index:0; pointer-events:none; }
+    .b1 { width:500px; height:500px; top:-120px; left:-120px; background:rgba(124,58,237,.09); animation:bd 13s ease-in-out infinite alternate; }
+    .b2 { width:420px; height:420px; bottom:-100px; right:-100px; background:rgba(8,145,178,.09); animation:bd 16s ease-in-out infinite alternate-reverse; }
+    .b3 { width:300px; height:300px; top:45%; left:42%; background:rgba(217,119,6,.06); animation:bd 11s ease-in-out infinite alternate; }
+
+    @keyframes bd { 0%{transform:scale(1) translate(0,0);} 100%{transform:scale(1.12) translate(18px,12px);} }
+
+    .grid-overlay {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px);
+      background-size: 52px 52px; z-index:0; pointer-events:none;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+    }
+
+    /* ── TWO-COLUMN MASTER LAYOUT ── */
+    .page {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      height: 100vh;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ── LEFT PANEL — Hero / Info ── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 40px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3));
+    }
+
+    /* Logo + Branding */
+    .brand {
+      opacity: 0;
+      animation: slideIn .8s cubic-bezier(.2,.8,.2,1) .1s forwards;
+    }
+
+    .brand-icon {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      border-radius: 18px;
+      display: flex; align-items:center; justify-content:center;
+      font-size: 24px; color: white;
+      box-shadow: 0 8px 28px rgba(124,58,237,.28);
+      margin-bottom: 28px;
+    }
+
+    .brand h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #1a1a2e 0%, var(--a1) 60%, var(--a2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Identity Cards (vertical stack) */
+    .identity-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      animation: slideIn .8s cubic-bezier(.2,.8,.2,1) .25s forwards;
+    }
+
+    .id-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .id-card:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+
+    .id-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      display: flex; align-items:center; justify-content:center;
+      font-size: 13px; flex-shrink: 0;
+    }
+
+    .ic-1 { background:rgba(124,58,237,.1); color:var(--a1); }
+    .ic-2 { background:rgba(8,145,178,.1);  color:var(--a2); }
+    .ic-3 { background:rgba(217,119,6,.1);  color:var(--a3); }
+    .ic-4 { background:rgba(16,185,129,.1); color:#059669; }
+
+    .id-text { display:flex; flex-direction:column; gap:2px; }
+    .id-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:2px; font-family:'JetBrains Mono',monospace; font-weight:600; }
+    .id-value { font-size:14px; font-weight:600; color:var(--text); }
+
+    /* Bottom tagline */
+    .tagline {
+      opacity: 0;
+      animation: slideIn .8s cubic-bezier(.2,.8,.2,1) .4s forwards;
+    }
+
+    .tagline p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-family: 'JetBrains Mono', monospace;
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+
+    /* ── RIGHT PANEL — Module Cards ── */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 44px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp .8s cubic-bezier(.2,.8,.2,1) .3s forwards;
+    }
+
+    .section-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Module Cards — vertical stack with horizontal layout */
+    .modules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mod-card {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      align-items: center;
+      gap: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: 0 3px 16px rgba(0,0,0,.06);
+      transition: all .38s cubic-bezier(.2,.8,.2,1);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+    }
+
+    .mod-card-1 { animation: fadeUp .8s cubic-bezier(.2,.8,.2,1) .4s forwards; }
+    .mod-card-2 { animation: fadeUp .8s cubic-bezier(.2,.8,.2,1) .52s forwards; }
+    .mod-card-3 { animation: fadeUp .8s cubic-bezier(.2,.8,.2,1) .64s forwards; }
+
+    /* Left accent stripe */
+    .mod-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+      transition: width .35s ease;
+    }
+
+    .mod-card-1::before { background: linear-gradient(180deg, var(--a1), #a855f7); }
+    .mod-card-2::before { background: linear-gradient(180deg, var(--a2), #38bdf8); }
+    .mod-card-3::before { background: linear-gradient(180deg, var(--a3), #fbbf24); }
+
+    .mod-card:hover::before { width: 6px; }
+
+    .mod-card:hover {
+      transform: translateX(6px);
+      border-color: rgba(0,0,0,.13);
+    }
+
+    .mod-card-1:hover { box-shadow: 0 8px 36px rgba(124,58,237,.14); }
+    .mod-card-2:hover { box-shadow: 0 8px 36px rgba(8,145,178,.14); }
+    .mod-card-3:hover { box-shadow: 0 8px 36px rgba(217,119,6,.14); }
+
+    /* Module icon box */
+    .mod-icon-box {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: flex; align-items:center; justify-content:center;
+      font-size: 22px;
+      transition: transform .35s ease;
+      flex-shrink: 0;
+    }
+
+    .mod-card:hover .mod-icon-box { transform: scale(1.08) rotate(-4deg); }
+
+    .ib-1 { background:rgba(124,58,237,.1); color:var(--a1); border:1px solid rgba(124,58,237,.2); }
+    .ib-2 { background:rgba(8,145,178,.1);  color:var(--a2); border:1px solid rgba(8,145,178,.2); }
+    .ib-3 { background:rgba(217,119,6,.1);  color:var(--a3); border:1px solid rgba(217,119,6,.2); }
+
+    /* Module text */
+    .mod-info { display:flex; flex-direction:column; gap:5px; }
+
+    .mod-num {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 3px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mod-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .mod-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .mt-1 { background:rgba(124,58,237,.09); color:var(--a1); border:1px solid rgba(124,58,237,.2); }
+    .mt-2 { background:rgba(8,145,178,.09);  color:var(--a2); border:1px solid rgba(8,145,178,.2); }
+    .mt-3 { background:rgba(217,119,6,.09);  color:var(--a3); border:1px solid rgba(217,119,6,.2); }
+
+    /* Arrow */
+    .mod-arrow {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex; align-items:center; justify-content:center;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+      transition: all .32s ease;
+      flex-shrink: 0;
+    }
+
+    .mod-card:hover .mod-arrow { background: var(--text); color: white; border-color: var(--text); transform: translateX(3px); }
+
+    @keyframes slideIn {
+      from { opacity:0; transform: translateX(-22px); }
+      to   { opacity:1; transform: translateX(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      body { overflow-y: auto; }
+      .page { grid-template-columns: 1fr; height: auto; }
+      .left-panel { border-right: none; border-bottom: 1px solid var(--border); padding: 36px 24px; }
+      .right-panel { padding: 32px 24px; }
+      .mod-card { grid-template-columns: 56px 1fr auto; gap: 16px; padding: 20px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="page">
+
+    <!-- LEFT: Hero + Identity -->
+    <aside class="left-panel">
+      <div class="brand">
+        <div class="brand-icon"><i class="fas fa-shield-halved"></i></div>
+        <h1>Crypto<br>Portal</h1>
+        <p>Gyanmanjari Innovative University</p>
+      </div>
+
+      <div class="identity-stack">
+        <div class="id-card">
+          <div class="id-icon ic-1"><i class="fas fa-user-tie"></i></div>
+          <div class="id-text">
+            <span class="id-label">Developer</span>
+            <span class="id-value">Dharmik Parmar</span>
+          </div>
+        </div>
+        <div class="id-card">
+          <div class="id-icon ic-2"><i class="fas fa-id-badge"></i></div>
+          <div class="id-text">
+            <span class="id-label">Enrollment</span>
+            <span class="id-value">240905091013</span>
+          </div>
+        </div>
+        <div class="id-card">
+          <div class="id-icon ic-3"><i class="fas fa-book"></i></div>
+          <div class="id-text">
+            <span class="id-label">Course</span>
+            <span class="id-value">Cryptography Prac.</span>
+          </div>
+        </div>
+        <div class="id-card">
+          <div class="id-icon ic-4"><i class="fas fa-hashtag"></i></div>
+          <div class="id-text">
+            <span class="id-label">Code</span>
+            <span class="id-value">BETIT16326</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tagline">
+        <p>Applied Lab Assignments<br>in Cryptography &amp; Network Security</p>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Module Selector -->
+    <main class="right-panel">
+      <div class="section-header">
+        <h2>Select a Module</h2>
+        <p>Click any assignment below to open the lab interface</p>
+      </div>
+
+      <div class="modules-list">
+        <a href="ala1.html" class="mod-card mod-card-1">
+          <div class="mod-icon-box ib-1"><i class="fas fa-signature"></i></div>
+          <div class="mod-info">
+            <span class="mod-num">ALA 01</span>
+            <span class="mod-title">Digital Signature</span>
+            <span class="mod-tag mt-1">RSA · SHA-256</span>
+          </div>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </a>
+
+        <a href="ala2.html" class="mod-card mod-card-2">
+          <div class="mod-icon-box ib-2"><i class="fas fa-hashtag"></i></div>
+          <div class="mod-info">
+            <span class="mod-num">ALA 02</span>
+            <span class="mod-title">Hash Integrity</span>
+            <span class="mod-tag mt-2">Avalanche Effect</span>
+          </div>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </a>
+
+        <a href="ala3.html" class="mod-card mod-card-3">
+          <div class="mod-icon-box ib-3"><i class="fas fa-key"></i></div>
+          <div class="mod-info">
+            <span class="mod-num">ALA 03</span>
+            <span class="mod-title">HMAC Auth</span>
+            <span class="mod-tag mt-3">HMAC · SHA-256</span>
+          </div>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </a>
+      </div>
+    </main>
+
+  </div>
+
+</body>
+</html>
